@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}{{ profile.name }} — {{ profile.role_short }}{% endblock %}</title>
+  <meta name="description" content="{{ profile.summary }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@700;800;900&family=Poppins:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <!-- Subtle editorial paper texture overlay -->
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <header class="masthead" id="masthead">
+    <div class="container masthead-inner">
+      <a href="{{ url_for('home') }}#top" class="wordmark" aria-label="{{ profile.name }} Home">
+        <span class="wordmark-top">{{ profile.brand_top }}</span>
+        <span class="wordmark-sub">{{ profile.brand_bottom }}</span>
+      </a>
+
+      <nav class="nav" id="navMenu" aria-label="Primary navigation">
+        <a href="{{ url_for('home') }}#work">Work</a>
+        <a href="{{ url_for('home') }}#practice">Expertise</a>
+        <a href="{{ url_for('home') }}#experience">Experience</a>
+        <a href="{{ url_for('home') }}#meetings">Moments</a>
+        <a href="{{ url_for('home') }}#contact">Contact</a>
+        <a href="{{ url_for('download_resume') }}" class="nav-cta">Resume</a>
+      </nav>
+
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle menu" aria-expanded="false">
+        <span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <span class="wordmark-top footer-mark">{{ profile.brand_top }}</span>
+        <p>{{ profile.name }} — {{ profile.role_short }} · {{ profile.location }}</p>
+      </div>
+      <div class="footer-links">
+        <a href="mailto:{{ profile.email }}">Email</a>
+        <a href="{{ profile.socials.github }}" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="{{ profile.socials.linkedin }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a href="{{ url_for('download_resume') }}">Resume PDF</a>
+      </div>
+      <p class="footer-note">© {{ current_year }} {{ profile.name }}</p>
+    </div>
+  </footer>
+
+  <!-- Minimal editorial lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-hidden="true">
+    <button class="lb-btn lb-close" id="lbClose" type="button" aria-label="Close">×</button>
+    <button class="lb-btn lb-prev" id="lbPrev" type="button" aria-label="Previous">‹</button>
+    <figure class="lb-figure">
+      <img id="lbImg" src="" alt="" />
+      <figcaption>
+        <span id="lbMeta"></span>
+        <strong id="lbTitle"></strong>
+        <p id="lbCaption"></p>
+      </figcaption>
+    </figure>
+    <button class="lb-btn lb-next" id="lbNext" type="button" aria-label="Next">›</button>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

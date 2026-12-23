@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}{{ project.title }} — {{ profile.name }}{% endblock %}
+
+{% block content %}
+<section class="case-top">
+  <div class="container">
+    <a href="{{ url_for('home') }}#work" class="back-link">← Back to Selected Work</a>
+    <div class="case-header">
+      <div class="case-meta-line">
+        <span>{{ project.index }} / {{ project.category }}</span>
+        <span>{{ project.year }}</span>
+        <span>{{ project.metric }}</span>
+      </div>
+      <h1>{{ project.title }}</h1>
+      <p class="case-sub">{{ project.subtitle }}</p>
+      <p class="case-summary">{{ project.summary }}</p>
+      {% if project.live_url %}
+      <div class="hero-actions">
+        <a href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-crimson">
+          Visit {{ project.live_label }} ↗
+        </a>
+        <a href="{{ url_for('home') }}#contact" class="btn btn-outline">Discuss This Project</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="case-showcase">
+      <img src="{{ url_for('static', filename=project.cover) }}" alt="{{ project.cover_alt }}" />
+    </div>
+
+    <div class="case-cols">
+      <div>
+        <h2>Key Contributions &amp; Impact</h2>
+        <ul class="exp-points">
+          {% for h in project.highlights %}
+          <li>{{ h }}</li>
+          {% endfor %}
+        </ul>
+
+        <h2 class="case-arch-heading">System Flow</h2>
+        <div class="arch-strip">
+          {% for step in project.architecture %}
+          <div class="arch-box">
+            <span>0{{ loop.index }}</span>
+            <strong>{{ step }}</strong>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <aside class="case-aside">
+        <h4>Tools &amp; Stack</h4>
+        <div class="tool-list">
+          {% for t in project.stack %}
+          <span>{{ t }}</span>
+          {% endfor %}
+        </div>
+        {% if project.live_url %}
+        <div class="case-aside-cta">
+          <h4>Live Deployment</h4>
+          <a href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer" class="link-live">
+            {{ project.live_label }} ↗
+          </a>
+        </div>
+        {% endif %}
+      </aside>
+    </div>
+
+    <div class="case-more">
+      <span class="sec-index">Next Projects</span>
+      <div class="work-grid work-grid-two">
+        {% for item in related %}
+        <article class="work-card">
+          <a href="{{ url_for('project_detail', slug=item.slug) }}" class="work-media">
+            <img src="{{ url_for('static', filename=item.cover) }}" alt="{{ item.cover_alt }}" loading="lazy" />
+            <span class="work-num">{{ item.index }}</span>
+          </a>
+          <div class="work-body">
+            <div class="work-meta"><span>{{ item.category }}</span><span>{{ item.metric }}</span></div>
+            <h3><a href="{{ url_for('project_detail', slug=item.slug) }}">{{ item.title }}</a></h3>
+            <p class="work-sub">{{ item.subtitle }}</p>
+            <div class="work-links">
+              <a href="{{ url_for('project_detail', slug=item.slug) }}" class="link-editorial">Case Study →</a>
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
