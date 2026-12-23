@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 """Structured editorial portfolio data for Riya Thasli K.
 All resume statements are rephrased into crisp, outcome-driven copy.
 """
@@ -136,7 +135,6 @@ EXPERIENCE = [
                 "Executive BI Reporting",
                 "Consolidated fragmented spreadsheets into interactive dashboards with pivot models, slicers, and dynamic formatting tracking 10.22M+ in revenue across 23 cities.",
             ),
-=======
 """
 data.py
 -------
@@ -276,12 +274,12 @@ EXPERIENCE = [
             "Quantified business impact of macroeconomic indicators (CPI, unemployment, fuel prices) via statistical correlation models.",
             "Developed interactive dashboards (Pivot Tables, Slicers, Conditional Formatting) monitoring ₹10.22M+ in revenue across 23 cities.",
             "Engineered a hands-free Python voice assistant (SpeechRecognition, PyTTSx3) reaching 90%+ recognition accuracy.",
->>>>>>> 8e55fde095dcaf36379f5b36918bec7d06bfc76b
+
         ],
     },
 ]
 
-<<<<<<< HEAD
+
 PROJECTS = [
     {
         "slug": "wisdom-saudi-national-portal",
@@ -571,7 +569,7 @@ CERTIFICATIONS = [
         "note": "Virtual Experience Program",
     },
 ]
-=======
+
 # ----------------------------------------------------------------------
 # PROJECTS — each one is a mini case study
 # ----------------------------------------------------------------------
@@ -663,4 +661,4 @@ CERTIFICATIONS = [
 ]
 
 LANGUAGES = ["English", "Malayalam", "Tamil"]
->>>>>>> 8e55fde095dcaf36379f5b36918bec7d06bfc76b
+
