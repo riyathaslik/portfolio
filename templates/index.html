@@ -208,10 +208,10 @@
           <p class="exp-company">{{ exp.company }}</p>
 
           <ul class="exp-points">
-            {% for lead, body in exp.points %}
-            <li><strong>{{ lead }} -</strong> {{ body }}</li>
-            {% endfor %}
-          </ul>
+  {% for lead, body in exp.points %}
+  <li><strong>{{ lead }}</strong> - {{ body }}</li>
+  {% endfor %}
+</ul>
 
           {% if exp.photo %}
           <figure class="exp-photo">

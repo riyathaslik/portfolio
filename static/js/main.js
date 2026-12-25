@@ -1,4 +1,4 @@
-/* Editorial Portfolio Interactions — Riya Thasli K */
+/* Editorial Portfolio Interactions - Riya Thasli K */
 
 document.addEventListener("DOMContentLoaded", () => {
   initMasthead();

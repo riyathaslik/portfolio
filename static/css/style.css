@@ -1,5 +1,5 @@
 /* ============================================================================
-   Riya Thasli K — Editorial Light Portfolio (ETHOS Alabaster & Crimson System)
+   Riya Thasli K - Editorial Light Portfolio (ETHOS Alabaster & Crimson System)
    ============================================================================ */
 
 :root {
@@ -203,7 +203,7 @@ button { font-family: inherit; cursor: pointer; }
   background: var(--ink);
 }
 
-/* ==================== HERO — ETHOS ALABASTER & CRIMSON EDITORIAL ==================== */
+/* ==================== HERO - ETHOS ALABASTER & CRIMSON EDITORIAL ==================== */
 .hero {
   position: relative;
   min-height: calc(100vh - 78px);
@@ -214,7 +214,7 @@ button { font-family: inherit; cursor: pointer; }
   background: var(--bg);
 }
 
-/* Animated blurred atmospheric meeting backgrounds — clearly visible, soft & privacy-safe */
+/* Animated blurred atmospheric meeting backgrounds - clearly visible, soft & privacy-safe */
 .hero-backdrop {
   position: absolute;
   inset: 0;
