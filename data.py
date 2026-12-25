@@ -51,7 +51,7 @@ PRACTICES = [
     {
         "num": "01",
         "title": "Full-Stack Web Engineering",
-        "lead": "Architecture, security, and polished delivery — built to run in production.",
+        "lead": "Architecture, security, and polished delivery - built to run in production.",
         "description": (
             "I design relational schemas, enforce role-based access control, wire reliable APIs, "
             "and craft responsive interfaces that feel calm and effortless across desktop and mobile."
@@ -79,7 +79,7 @@ PRACTICES = [
 
 EXPERIENCE = [
     {
-        "period": "Oct 2025 — Apr 2026",
+        "period": "Oct 2025 - Apr 2026",
         "location": "Bangalore",
         "role": "Data Analyst Intern",
         "company": "Tata Insights & Quants · Tata Industries Pvt. Ltd.",
@@ -105,7 +105,7 @@ EXPERIENCE = [
         ],
     },
     {
-        "period": "May 2025 — Present",
+        "period": "May 2025 - Present",
         "location": "Remote",
         "role": "Freelance Full-Stack Developer",
         "company": "Independent Client Engagements",
@@ -114,7 +114,7 @@ EXPERIENCE = [
         "points": [
             (
                 "End-to-End Platform Delivery",
-                "Architected and shipped full-stack applications using Node.js, Express, PostgreSQL, Supabase, and vanilla JavaScript — covering data modeling, auth flows, and role-based permissions.",
+                "Architected and shipped full-stack applications using Node.js, Express, PostgreSQL, Supabase, and vanilla JavaScript - covering data modeling, auth flows, and role-based permissions.",
             ),
             (
                 "Client Ownership & Launch",
@@ -123,7 +123,7 @@ EXPERIENCE = [
         ],
     },
     {
-        "period": "Jun 2025 — Jul 2025",
+        "period": "Jun 2025 - Jul 2025",
         "location": "Remote",
         "role": "Data Analyst Intern",
         "company": "InLighnX Global Pvt. Ltd.",
@@ -136,7 +136,7 @@ EXPERIENCE = [
             ),
             (
                 "Macroeconomic Impact Modeling",
-                "Measured how external indicators — CPI, unemployment, and fuel prices — shaped commercial demand through automated correlation matrices and statistical modeling.",
+                "Measured how external indicators - CPI, unemployment, and fuel prices - shaped commercial demand through automated correlation matrices and statistical modeling.",
             ),
             (
                 "Executive BI Reporting",
@@ -163,7 +163,7 @@ PROJECTS = [
         "live_label": "wisdomsaudinational.com",
         "summary": (
             "A production data-collection portal pairing dedicated Admin Login and Public Registration "
-            "flows with role-based access control on Supabase and Vercel — engineered to keep 500+ user "
+            "flows with role-based access control on Supabase and Vercel - engineered to keep 500+ user "
             "records fast, structured, and strictly permissioned."
         ),
         "highlights": [
@@ -195,7 +195,7 @@ PROJECTS = [
         "live_label": "riyathaslik.github.io/staycape",
         "summary": (
             "A mobile-first travel discovery platform built for fast package browsing, instant WhatsApp "
-            "enquiries, and verified customer reviews — backed by a private admin dashboard for updating "
+            "enquiries, and verified customer reviews - backed by a private admin dashboard for updating "
             "itineraries, moderating testimonials, and managing live site metrics."
         ),
         "highlights": [
@@ -258,7 +258,7 @@ PROJECTS = [
         "live_label": None,
         "summary": (
             "An executive Excel BI suite that turns raw e-commerce transaction logs into an intuitive "
-            "revenue lens — spotlighting monthly momentum, city reach, and top-performing SKUs."
+            "revenue lens - spotlighting monthly momentum, city reach, and top-performing SKUs."
         ),
         "highlights": [
             "Rebuilt messy raw orders into clean structured tables ready for self-serve slicing and review.",
@@ -410,14 +410,14 @@ SKILL_COLUMNS = [
 
 EDUCATION = [
     {
-        "period": "Oct 2022 — May 2026",
+        "period": "Oct 2022 - May 2026",
         "degree": "B.Tech in Computer Science & Engineering",
         "institution": "KMCT Institute of Emerging Technology & Management",
         "location": "Calicut, Kerala",
     },
     {
         "period": "2022",
-        "degree": "Class XII — Higher Secondary Examination",
+        "degree": "Class XII - Higher Secondary Examination",
         "institution": "PPMHSS Kottukkara · Aggregate 91.58%",
         "location": "Malappuram, Kerala",
     },
@@ -427,7 +427,7 @@ CERTIFICATIONS = [
     {
         "title": "Programming in Python",
         "issuer": "SWAYAM · May 2025",
-        "note": "Elite Score — 87%",
+        "note": "Elite Score - 87%",
     },
     {
         "title": "Data Visualisation: Empowering Business with Effective Insights",

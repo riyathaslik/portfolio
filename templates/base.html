@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{% block title %}{{ profile.name }} — {{ profile.role_short }}{% endblock %}</title>
+  <title>{% block title %}{{ profile.name }} - {{ profile.role_short }}{% endblock %}</title>
   <meta name="description" content="{{ profile.summary }}" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -47,7 +47,7 @@
     <div class="container footer-inner">
       <div class="footer-left">
         <span class="wordmark-top footer-mark">{{ profile.brand_top }}</span>
-        <p>{{ profile.name }} — {{ profile.role_short }} · {{ profile.location }}</p>
+        <p>{{ profile.name }} - {{ profile.role_short }} · {{ profile.location }}</p>
       </div>
       <div class="footer-links">
         <a href="mailto:{{ profile.email }}">Email</a>

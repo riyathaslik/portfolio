@@ -51,7 +51,7 @@ def skills_html(columns):
 def experience_html(experience):
     return "".join(
         f"""<div class="timeline-item reveal">
-            <h4>{esc(e['role'])} — {esc(e['company'])}</h4>
+            <h4>{esc(e['role'])} - {esc(e['company'])}</h4>
             <div class="period">{esc(e['period'])} · {esc(e['location'])}</div>
             <ul>{''.join(f'<li><b>{esc(label)}:</b> {esc(text)}</li>' for label, text in e['points'])}</ul>
         </div>"""
@@ -74,11 +74,11 @@ def projects_html(projects):
 
 def edu_cert_html(education, certifications):
     edu = "".join(
-        f"<li><b>{esc(e['degree'])}</b> — {esc(e['institution'])}<br><span class='muted'>{esc(e['period'])}</span></li>"
+        f"<li><b>{esc(e['degree'])}</b> - {esc(e['institution'])}<br><span class='muted'>{esc(e['period'])}</span></li>"
         for e in education
     )
     cert = "".join(
-        f"<li><b>{esc(c['title'])}</b> — {esc(c['issuer'])}<br><span class='muted'>{esc(c['note'])}</span></li>"
+        f"<li><b>{esc(c['title'])}</b> - {esc(c['issuer'])}<br><span class='muted'>{esc(c['note'])}</span></li>"
         for c in certifications
     )
     return f"""<div class="grid-2">

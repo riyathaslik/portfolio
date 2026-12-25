@@ -1,5 +1,5 @@
 /* ==========================================================================
-   diveCanvas — a "diving into data" warp effect.
+   diveCanvas - a "diving into data" warp effect.
    ========================================================================== */
 (function () {
     const canvas = document.getElementById('diveCanvas');
