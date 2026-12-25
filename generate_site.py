@@ -1,108 +1,86 @@
 """
 generate_site.py
 -----------------
-Builds a fully static, framework-free index.html from data.py.
-
-Why static? Because a static site (plain HTML/CSS/JS) can be hosted for
-FREE, forever, with no server and no paid tier — e.g. GitHub Pages,
-Netlify, Vercel, or Cloudflare Pages all offer free static hosting.
-
-Usage:
-    python generate_site.py
-
-This writes index.html into this same folder. Open it directly in a
-browser, or push the whole folder to GitHub Pages / Netlify / Vercel.
+Builds a static index.html from data.py for local preview or static export.
 """
 
+import html
 import os
 from data import (
-    PROFILE, EXECUTIVE_SUMMARY, BUSINESS_PROBLEM, METHODOLOGY, SKILLS,
-    EXPERIENCE, PROJECTS, RESULTS, RECOMMENDATION, NEXT_STEPS,
-    EDUCATION, CERTIFICATIONS, LANGUAGES,
+    PROFILE,
+    EXPERIENCE,
+    PROJECTS,
+    EDUCATION,
+    CERTIFICATIONS,
+    SKILL_COLUMNS,
 )
 
 OUT_FILE = "index.html"
+esc = lambda v: html.escape(str(v), quote=True)
 
 
 def hero_photo_html():
-    """Use an <img> with a JS onerror fallback so this works whether or
-    not the user has added their photo yet — no regeneration needed."""
-    path = PROFILE["photo_path"]
+    path = PROFILE.get("photo_path") or PROFILE.get("portrait_editorial", "")
     return f"""
-    <img class="hero-photo" src="{path}" alt="{PROFILE['name']}"
+    <img class="hero-photo" src="{esc(path)}" alt="{esc(PROFILE['name'])}"
          onerror="this.style.display='none'; document.getElementById('photoPh').style.display='flex';">
     <div class="hero-photo-placeholder" id="photoPh" style="display:none;">
-        ADD PHOTO<br>{path}
+        ADD PHOTO<br>{esc(path)}
     </div>
     """
 
 
-def kpi_html(results):
+def kpi_html(metrics):
     cards = "".join(
-        f"""<div class="kpi-card"><div class="kpi-value">{k['value']}</div>
-            <div class="kpi-label">{k['label']}</div></div>"""
-        for k in results
+        f"""<div class="kpi-card"><div class="kpi-value">{esc(k['value'])}</div>
+            <div class="kpi-label">{esc(k['label'])}</div></div>"""
+        for k in metrics
     )
     return f'<div class="kpi-strip">{cards}</div>'
 
 
-def methodology_html(steps):
+def skills_html(columns):
     cards = "".join(
-        f"""<div class="card reveal"><div class="eyebrow">STEP {i+1}</div>
-            <h4>{step}</h4><div class="muted">{desc}</div></div>"""
-        for i, (step, desc) in enumerate(steps)
-    )
-    return f'<div class="grid-3">{cards}</div>'
-
-
-def skills_html(skills):
-    cards = "".join(
-        f"""<div class="card reveal"><h4>{group}</h4>
-            {''.join(f'<span class="tag">{it}</span>' for it in items)}</div>"""
-        for group, items in skills.items()
+        f"""<div class="card reveal"><h4>{esc(col['title'])}</h4>
+            {''.join(f'<span class="tag">{esc(it)}</span>' for it in col['items'])}</div>"""
+        for col in columns
     )
     return f'<div class="grid-2">{cards}</div>'
 
 
 def experience_html(experience):
-    items = "".join(
+    return "".join(
         f"""<div class="timeline-item reveal">
-            <h4>{e['role']} — {e['org']}</h4>
-            <div class="period">{e['period']}</div>
-            <ul>{''.join(f'<li>{p}</li>' for p in e['points'])}</ul>
+            <h4>{esc(e['role'])} — {esc(e['company'])}</h4>
+            <div class="period">{esc(e['period'])} · {esc(e['location'])}</div>
+            <ul>{''.join(f'<li><b>{esc(label)}:</b> {esc(text)}</li>' for label, text in e['points'])}</ul>
         </div>"""
         for e in experience
     )
-    return items
 
 
 def projects_html(projects):
-    cards = "".join(
+    return "".join(
         f"""<div class="card reveal">
-            <h4>{p['title']}</h4>
-            <div class="muted" style="margin-bottom:0.6rem;">{p['subtitle']}</div>
-            <div style="margin-bottom:0.4rem;"><b>Problem:</b> {p['problem']}</div>
-            <div style="margin-bottom:0.4rem;"><b>Approach:</b> {p['approach']}</div>
-            <div style="margin-bottom:0.6rem;"><b>Result:</b> {p['result']}</div>
-            {''.join(f'<span class="pill">{s}</span>' for s in p['stack'])}
+            <h4>{esc(p['title'])}</h4>
+            <div class="muted" style="margin-bottom:0.6rem;">{esc(p['subtitle'])}</div>
+            <p style="margin-bottom:0.6rem;">{esc(p['summary'])}</p>
+            <ul>{''.join(f'<li>{esc(h)}</li>' for h in p['highlights'])}</ul>
+            {''.join(f'<span class="pill">{esc(s)}</span>' for s in p['stack'])}
         </div>"""
         for p in projects
     )
-    return cards
-
-
-def results_table_html(results):
-    rows = "".join(
-        f"<tr><td>{r['label']}</td><td style='font-family:\"JetBrains Mono\",monospace; color:var(--teal); font-weight:700;'>{r['value']}</td></tr>"
-        for r in results
-    )
-    return f"""<table style="width:100%; border-collapse:collapse;">
-        <tbody>{rows}</tbody></table>"""
 
 
 def edu_cert_html(education, certifications):
-    edu = "".join(f"<li><b>{e['degree']}</b> — {e['org']}<br><span class='muted'>{e['period']}</span></li>" for e in education)
-    cert = "".join(f"<li><b>{c['name']}</b> — {c['org']}<br><span class='muted'>{c['period']}</span></li>" for c in certifications)
+    edu = "".join(
+        f"<li><b>{esc(e['degree'])}</b> — {esc(e['institution'])}<br><span class='muted'>{esc(e['period'])}</span></li>"
+        for e in education
+    )
+    cert = "".join(
+        f"<li><b>{esc(c['title'])}</b> — {esc(c['issuer'])}<br><span class='muted'>{esc(c['note'])}</span></li>"
+        for c in certifications
+    )
     return f"""<div class="grid-2">
         <div class="card reveal"><h4>Education</h4><ul>{edu}</ul></div>
         <div class="card reveal"><h4>Certifications</h4><ul>{cert}</ul></div>
@@ -110,22 +88,24 @@ def edu_cert_html(education, certifications):
 
 
 def build_html():
+    socials = PROFILE.get("socials", {})
     contact_bits = [
-        f"<a href='mailto:{PROFILE['email']}'>{PROFILE['email']}</a>",
-        f"<span>{PROFILE['phone']}</span>",
-        f"<a href='{PROFILE['linkedin']}' target='_blank' rel='noopener'>LinkedIn</a>",
-        f"<a href='{PROFILE['github']}' target='_blank' rel='noopener'>GitHub</a>",
+        f"<a href='mailto:{esc(PROFILE['email'])}'>{esc(PROFILE['email'])}</a>",
+        f"<span>{esc(PROFILE['phone'])}</span>",
     ]
-    if PROFILE.get("portfolio_site") and PROFILE["portfolio_site"] != "#":
-        contact_bits.append(f"<a href='{PROFILE['portfolio_site']}' target='_blank' rel='noopener'>Live site</a>")
+    if socials.get("linkedin"):
+        contact_bits.append(f"<a href='{esc(socials['linkedin'])}' target='_blank' rel='noopener'>LinkedIn</a>")
+    if socials.get("github"):
+        contact_bits.append(f"<a href='{esc(socials['github'])}' target='_blank' rel='noopener'>GitHub</a>")
 
-    html = f"""<!DOCTYPE html>
+    title = PROFILE.get("title") or PROFILE["role_short"]
+    return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{PROFILE['name']} · Data Analytics Portfolio</title>
-<meta name="description" content="{PROFILE['tagline']}">
+<title>{esc(PROFILE['name'])} · Portfolio</title>
+<meta name="description" content="{esc(PROFILE['tagline'])}">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -134,91 +114,60 @@ def build_html():
     <canvas id="diveCanvas"></canvas>
     <div class="hero-content container">
         {hero_photo_html()}
-        <div class="eyebrow">Data Analytics Portfolio</div>
-        <h1>{PROFILE['name']}</h1>
-        <div class="role">{PROFILE['title']}</div>
-        <div class="tagline">{PROFILE['tagline']}</div>
+        <div class="eyebrow">Portfolio</div>
+        <h1>{esc(PROFILE['name'])}</h1>
+        <div class="role">{esc(title)}</div>
+        <div class="tagline">{esc(PROFILE['tagline'])}</div>
         <div class="hero-contact">{''.join(contact_bits)}</div>
     </div>
 </section>
 
 <div class="container">
-    {kpi_html(RESULTS)}
+    {kpi_html(PROFILE.get("metrics", []))}
 </div>
 
 <div class="container">
-
     <section class="section reveal">
-        <div class="section-head"><div class="eyebrow">01 · Overview</div><h2>Executive Summary</h2></div>
-        <div class="card">{EXECUTIVE_SUMMARY}</div>
-    </section>
-    <hr class="line">
-
-    <section class="section reveal">
-        <div class="section-head"><div class="eyebrow">02 · Context</div><h2>Business Problem</h2></div>
-        <div class="card">{BUSINESS_PROBLEM}</div>
+        <div class="section-head"><div class="eyebrow">01 · Overview</div><h2>Summary</h2></div>
+        <div class="card">{esc(PROFILE['summary'])}</div>
     </section>
     <hr class="line">
 
     <section class="section">
-        <div class="section-head reveal"><div class="eyebrow">03 · Approach</div><h2>Methodology</h2></div>
-        {methodology_html(METHODOLOGY)}
+        <div class="section-head reveal"><div class="eyebrow">02 · Capabilities</div><h2>Skills</h2></div>
+        {skills_html(SKILL_COLUMNS)}
     </section>
     <hr class="line">
 
     <section class="section">
-        <div class="section-head reveal"><div class="eyebrow">04 · Capabilities</div><h2>Skills</h2></div>
-        {skills_html(SKILLS)}
-    </section>
-    <hr class="line">
-
-    <section class="section">
-        <div class="section-head reveal"><div class="eyebrow">05 · Track Record</div><h2>Professional Experience</h2></div>
+        <div class="section-head reveal"><div class="eyebrow">03 · Track Record</div><h2>Experience</h2></div>
         {experience_html(EXPERIENCE)}
     </section>
     <hr class="line">
 
     <section class="section">
-        <div class="section-head reveal"><div class="eyebrow">06 · Case Studies</div><h2>Project Portfolio</h2></div>
+        <div class="section-head reveal"><div class="eyebrow">04 · Projects</div><h2>Selected Work</h2></div>
         {projects_html(PROJECTS)}
     </section>
     <hr class="line">
 
-    <section class="section reveal">
-        <div class="section-head"><div class="eyebrow">07 · Impact</div><h2>Results at a Glance</h2></div>
-        <div class="card">{results_table_html(RESULTS)}</div>
-    </section>
-    <hr class="line">
-
     <section class="section">
-        <div class="section-head reveal"><div class="eyebrow">08 · Foundation</div><h2>Education &amp; Certifications</h2></div>
+        <div class="section-head reveal"><div class="eyebrow">05 · Foundation</div><h2>Education & Certifications</h2></div>
         {edu_cert_html(EDUCATION, CERTIFICATIONS)}
-        <div class="card reveal"><b>Languages:</b> {', '.join(LANGUAGES)}</div>
     </section>
-    <hr class="line">
-
-    <section class="section">
-        <div class="section-head reveal"><div class="eyebrow">09 · So What</div><h2>Business Recommendation &amp; Next Steps</h2></div>
-        <div class="grid-2">
-            <div class="card reveal"><h4>Recommendation</h4>{RECOMMENDATION}</div>
-            <div class="card reveal"><h4>Next Steps</h4><ul>{''.join(f'<li>{s}</li>' for s in NEXT_STEPS)}</ul></div>
-        </div>
-    </section>
-
 </div>
 
-<footer>© {PROFILE['name']} · 2026</footer>
+<footer>© {esc(PROFILE['name'])} · 2026</footer>
 
 <script src="script.js"></script>
 </body>
 </html>
 """
-    return html
 
 
 if __name__ == "__main__":
-    html = build_html()
+    html_out = build_html()
     with open(OUT_FILE, "w", encoding="utf-8") as f:
-        f.write(html)
+        f.write(html_out)
     size_kb = os.path.getsize(OUT_FILE) / 1024
-    print(f"✅ Generated {OUT_FILE} ({size_kb:.1f} KB). Open it in a browser, or deploy the folder for free.")
+    print(f"Generated {OUT_FILE} ({size_kb:.1f} KB).")

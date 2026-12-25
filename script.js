@@ -1,8 +1,5 @@
 /* ==========================================================================
    diveCanvas — a "diving into data" warp effect.
-   Symbols (0/1, %, Σ, small bar glyphs) fly from the distance toward the
-   viewer and converge near the hero title, like diving through a stream
-   of data. Falls back to a static state if reduced-motion is requested.
    ========================================================================== */
 (function () {
     const canvas = document.getElementById('diveCanvas');
@@ -13,12 +10,14 @@
     const SYMBOLS = ['01', '10', '1', '0', '%', 'Σ', '#', '~', '▮▮', '◤'];
     const COLORS = ['#8FD1D6', '#F2A93B', '#4FA9B3', '#E7EEF3'];
     let particles = [];
-    let w, h, cx, cy;
+    let w = 1, h = 1, cx = 0.5, cy = 0.5, dpr = 1;
     let mouseX = 0, mouseY = 0;
 
     function resize() {
-        w = canvas.width = canvas.offsetWidth * devicePixelRatio;
-        h = canvas.height = canvas.offsetHeight * devicePixelRatio;
+        dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        w = canvas.width = Math.max(1, Math.round(rect.width * dpr));
+        h = canvas.height = Math.max(1, Math.round(rect.height * dpr));
         cx = w / 2;
         cy = h / 2;
     }
@@ -40,16 +39,18 @@
         particles = Array.from({ length: count }, () => makeParticle(true));
     }
 
-    function frame() {
+    function drawParticles(advance) {
         ctx.clearRect(0, 0, w, h);
-        const originX = cx + mouseX * 20;
-        const originY = cy + mouseY * 20;
+        const originX = cx + mouseX * 20 * dpr;
+        const originY = cy + mouseY * 20 * dpr;
 
         for (const p of particles) {
-            p.z -= p.speed;
-            if (p.z <= 0.02) {
-                Object.assign(p, makeParticle(false));
-                p.z = 1;
+            if (advance) {
+                p.z -= p.speed;
+                if (p.z <= 0.02) {
+                    Object.assign(p, makeParticle(false));
+                    p.z = 1;
+                }
             }
             const scale = 1 / p.z;
             const px = originX + p.x * scale * 0.06;
@@ -66,6 +67,10 @@
             ctx.fillText(p.symbol, px, py);
         }
         ctx.globalAlpha = 1;
+    }
+
+    function frame() {
+        drawParticles(true);
         if (!prefersReducedMotion) requestAnimationFrame(frame);
     }
 
@@ -77,8 +82,7 @@
 
     init();
     if (prefersReducedMotion) {
-        // Draw a single calm static frame instead of animating.
-        frame();
+        drawParticles(false);
     } else {
         requestAnimationFrame(frame);
     }
@@ -100,7 +104,7 @@
                 }
             });
         },
-        { threshold: 0.12 }
+        { threshold: 0.05 }
     );
     items.forEach((el) => io.observe(el));
 })();

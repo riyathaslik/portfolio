@@ -2,18 +2,22 @@
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib import error as urlerror
+from urllib import request as urlrequest
 
 from flask import Flask, abort, jsonify, render_template, request, send_from_directory
 
 import data
 
 BASE_DIR = Path(__file__).resolve().parent
-DB_PATH = BASE_DIR / "portfolio_messages.db"
+IS_VERCEL = bool(os.environ.get("VERCEL"))
+DB_PATH = Path("/tmp/portfolio_messages.db") if IS_VERCEL else (BASE_DIR / "portfolio_messages.db")
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
@@ -69,22 +73,54 @@ def create_app() -> Flask:
             return jsonify({"ok": False, "error": "One of the fields is too long."}), 400
 
         created_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
-        with sqlite3.connect(DB_PATH) as conn:
-            conn.execute(
-                "INSERT INTO messages (name, email, subject, message, created_at) VALUES (?, ?, ?, ?, ?)",
-                (name, email, subject, message, created_at),
-            )
-            conn.commit()
+        record = {
+            "name": name,
+            "email": email,
+            "subject": subject,
+            "message": message,
+            "created_at": created_at,
+        }
+
+        webhook_url = os.environ.get("CONTACT_WEBHOOK_URL")
+        if webhook_url:
+            try:
+                req = urlrequest.Request(
+                    webhook_url,
+                    data=json.dumps(record).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                with urlrequest.urlopen(req, timeout=10) as resp:
+                    if resp.status >= 400:
+                        return jsonify({"ok": False, "error": "Could not deliver your message."}), 502
+            except (urlerror.URLError, TimeoutError):
+                return jsonify({"ok": False, "error": "Could not deliver your message right now."}), 502
+
+        try:
+            init_db()
+            with sqlite3.connect(DB_PATH, timeout=5) as conn:
+                conn.execute(
+                    "INSERT INTO messages (name, email, subject, message, created_at) VALUES (?, ?, ?, ?, ?)",
+                    (name, email, subject, message, created_at),
+                )
+                conn.commit()
+        except sqlite3.Error:
+            if not webhook_url:
+                return jsonify({"ok": False, "error": "Message storage is temporarily unavailable."}), 503
 
         return jsonify({
             "ok": True,
-            "message": f"Thank you, {name}. Your note has been received and saved.",
+            "message": f"Thank you, {name}. Your note has been received.",
         })
 
     @app.route("/resume/download")
     def download_resume():
+        resume_dir = BASE_DIR / "static" / "resume"
+        resume_file = resume_dir / "Riya_Thasli_K_Resume.pdf"
+        if not resume_file.is_file():
+            abort(404)
         return send_from_directory(
-            BASE_DIR / "static" / "resume",
+            resume_dir,
             "Riya_Thasli_K_Resume.pdf",
             as_attachment=True,
             download_name="Riya_Thasli_K_Resume.pdf",
@@ -98,20 +134,24 @@ def create_app() -> Flask:
 
 
 def init_db() -> None:
-    with sqlite3.connect(DB_PATH) as conn:
-        conn.execute(
-            """
-            CREATE TABLE IF NOT EXISTS messages (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                name TEXT NOT NULL,
-                email TEXT NOT NULL,
-                subject TEXT NOT NULL,
-                message TEXT NOT NULL,
-                created_at TEXT NOT NULL
+    try:
+        DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+        with sqlite3.connect(DB_PATH, timeout=5) as conn:
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS messages (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    name TEXT NOT NULL,
+                    email TEXT NOT NULL,
+                    subject TEXT NOT NULL,
+                    message TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                )
+                """
             )
-            """
-        )
-        conn.commit()
+            conn.commit()
+    except sqlite3.Error:
+        pass
 
 
 app = create_app()
